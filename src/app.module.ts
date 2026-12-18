@@ -1,10 +1,12 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { AttemptsModule } from './attempts/attempts.module';
 import { AuthModule } from './auth/auth.module';
 import { HealthController } from './common/health.controller';
 import { RequestIdMiddleware } from './common/request-id.middleware';
 import { ConfigModule } from './config/config.module';
 import { APP_CONFIG, AppConfig } from './config/env.validation';
+import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QuizzesModule } from './quizzes/quizzes.module';
 
@@ -18,6 +20,8 @@ import { QuizzesModule } from './quizzes/quizzes.module';
     PrismaModule,
     AuthModule,
     QuizzesModule,
+    AttemptsModule,
+    NotificationsModule,
   ],
   controllers: [HealthController],
 })
