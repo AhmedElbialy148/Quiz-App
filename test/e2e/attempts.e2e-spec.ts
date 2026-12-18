@@ -32,7 +32,16 @@ describe('Attempts, grading and completion email (R-04..R-08)', () => {
     const { token } = await signUp(app);
     const first = await start(token).expect(201);
     expect(first.body.status).toBe('IN_PROGRESS');
-    for (const k of key.slice(0, 3)) await save(token, first.body.id, k.questionId, k.correct).expect(200);
+    for (const k of key.slice(0, 3)) {
+      const saved = await save(token, first.body.id, k.questionId, k.correct).expect(200);
+      // Saving a (correct) answer gives no feedback about correctness.
+      expect(findAnswerKeyLeaks(saved.body)).toEqual([]);
+    }
+    const history = await http().get(`${API}/users/me/attempts`).set('Authorization', `Bearer ${token}`).expect(200);
+    expect(history.body.items[0]).toMatchObject({ status: 'IN_PROGRESS', score: null });
+    expect(findAnswerKeyLeaks(history.body)).toEqual([]);
+    const notification = await http().get(`${API}/attempts/${first.body.id}/notification`).set('Authorization', `Bearer ${token}`).expect(404);
+    expect(findAnswerKeyLeaks(notification.body)).toEqual([]);
 
     const resumed = await start(token).expect(200);
     expect(resumed.body.id).toBe(first.body.id);
