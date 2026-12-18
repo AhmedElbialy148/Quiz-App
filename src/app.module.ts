@@ -8,6 +8,7 @@ import { ConfigModule } from './config/config.module';
 import { APP_CONFIG, AppConfig } from './config/env.validation';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProgressModule } from './progress/progress.module';
 import { QuizzesModule } from './quizzes/quizzes.module';
 
 @Module({
@@ -22,6 +23,7 @@ import { QuizzesModule } from './quizzes/quizzes.module';
     QuizzesModule,
     AttemptsModule,
     NotificationsModule,
+    ProgressModule,
   ],
   controllers: [HealthController],
 })

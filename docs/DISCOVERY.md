@@ -60,7 +60,7 @@ Key takeaway: the user's work is durable at every step (answers saved as they go
 | D-09 | Which routes need a token | All except sign-up, sign-in, health and API docs | defaulted-reversible | Making browsing public later is removing a guard on two routes | R-03 |
 | D-10 | Token lifetime and refresh | One access token, 1 hour, no refresh token | defaulted-reversible | Adding refresh tokens later is additive (new table and route) | R-01 |
 | D-11 | Password hashing | bcrypt, cost 10 | defaulted-reversible | Algorithm can be upgraded on next sign-in | R-01 |
-| D-12 | Expiry of unfinished attempts | Never expire | defaulted-reversible | A time limit later is an additive column and a check at submit | R-04 |
+| D-12 | Expiry of unfinished attempts | Never expire | decided (2026-12-19; owner briefly asked for expiry, then reverted to never expire) | A time limit later is an additive column and a check at submit | R-04 |
 | D-13 | Visibility of attempts and stats | Owner only; another user's attempt returns `404` | defaulted-reversible | Admin read access later is a new route with its own guard | R-09, R-10 |
 | D-14 | Performance message bands | 100 % "Perfect score! …"; ≥ 80 % "Excellent work! …"; ≥ 60 % "Good job! …"; ≥ 40 % "Not bad, keep practicing! …"; < 40 % "Keep learning! …" | defaulted-reversible | One pure function; the message is stored with the result, so changing bands never rewrites history | R-06 |
 | D-15 | ORM | Prisma (proposed, [ARCHITECTURE](ARCHITECTURE.md#orm-d-15)) | defaulted-reversible | Cheap to change until T-002 writes the first entity; owner may override before T-001 starts | ARCHITECTURE, all tasks |

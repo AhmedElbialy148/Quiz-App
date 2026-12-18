@@ -110,7 +110,7 @@ Key takeaway: answers live on their own rows keyed by (attempt, question), so sa
 | I-6 | One notification per completed attempt (R-08) | unique `notification.attemptId`, inserted in the submit transaction | — |
 | I-7 | Exactly one correct option per question (D-04) | DTO validation at create | `400` |
 
-SQLite serializes write transactions, so the conditional update in I-1 is atomic: of two concurrent submits, the second sees `status='COMPLETED'` and changes 0 rows. `busy_timeout` is set so the second writer waits instead of failing with `SQLITE_BUSY`.
+SQLite serializes write transactions, so the conditional update in I-1 is atomic: of two concurrent submits, the second sees `status='COMPLETED'` and changes 0 rows. Prisma is given a single SQLite connection (`connection_limit=1`, set in `PrismaService`), so interactive transactions queue instead of racing for the write lock and failing with `SQLITE_BUSY`; `busy_timeout` is a second safety net.
 
 ### Submission (critical write)
 
