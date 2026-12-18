@@ -1,1 +1,17 @@
-.claude/
+# .claude/
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+dist-package/
+*.tsbuildinfo
+
+# Local environment and databases
+.env
+*.db
+*.db-journal
+prisma/*.db*
+test/tmp/
+
+# Planning coordinator lock
+planning/.coordinator.lock

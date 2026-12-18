@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Roles: USER | ADMIN (SQLite has no native enums; validated in code).
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("USER")
+  createdAt    DateTime  @default(now())
+  attempts     Attempt[]
+}
+
+// Quizzes are immutable after creation (D-03): no update or delete path exists.
+model Quiz {
+  id          String     @id @default(uuid())
+  title       String
+  description String
+  createdAt   DateTime   @default(now())
+  questions   Question[]
+  attempts    Attempt[]
+}
+
+model Question {
+  id          String          @id @default(uuid())
+  quizId      String
+  position    Int
+  text        String
+  // Sensitive until the attempt is completed.
+  explanation String
+  quiz        Quiz            @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options     Option[]
+  answers     AttemptAnswer[]
+
+  @@unique([quizId, position])
+}
+
+model Option {
+  id         String          @id @default(uuid())
+  questionId String
+  position   Int
+  text       String
+  // Sensitive until the attempt is completed.
+  isCorrect  Boolean         @default(false)
+  question   Question        @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answers    AttemptAnswer[]
+
+  @@unique([questionId, position])
+}
+
+// Status: IN_PROGRESS | COMPLETED. Unfinished attempts never expire (D-12).
+// A partial unique index (see migration) allows at most one IN_PROGRESS attempt per user per quiz.
+model Attempt {
+  id                 String          @id @default(uuid())
+  userId             String
+  quizId             String
+  status             String          @default("IN_PROGRESS")
+  correctCount       Int?
+  totalCount         Int?
+  percentage         Float?
+  performanceMessage String?
+  startedAt          DateTime        @default(now())
+  completedAt        DateTime?
+  user               User            @relation(fields: [userId], references: [id])
+  quiz               Quiz            @relation(fields: [quizId], references: [id])
+  answers            AttemptAnswer[]
+  notification       Notification?
+
+  @@index([userId, startedAt])
+  @@index([userId, quizId, status])
+}
+
+model AttemptAnswer {
+  attemptId        String
+  questionId       String
+  selectedOptionId String?
+  // Null until graded at submit.
+  isCorrect        Boolean?
+  answeredAt       DateTime @default(now())
+  attempt          Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question         Question @relation(fields: [questionId], references: [id])
+  selectedOption   Option?  @relation(fields: [selectedOptionId], references: [id])
+
+  @@id([attemptId, questionId])
+}
+
+// Status: PENDING | PROCESSING | SENT | FAILED. One per completed attempt.
+model Notification {
+  id            String    @id @default(uuid())
+  attemptId     String    @unique
+  status        String    @default("PENDING")
+  // JSON email content, frozen at completion time.
+  payload       String
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  lockedUntil   DateTime?
+  lastError     String?
+  sentAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  attempt       Attempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+}
